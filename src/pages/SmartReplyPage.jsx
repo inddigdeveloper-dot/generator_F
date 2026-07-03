@@ -3,7 +3,7 @@ import { generateSmartReply } from "../api/client";
 import "../styles/SmartReply.css";
 
 const TONES     = ["Professional", "Friendly", "Enthusiastic"];
-const LANGUAGES = ["English", "Hindi", "Hinglish", "Gujarati"];
+const LANGUAGES = ["English", "Hindi", "Hinglish"];
 
 export default function SmartReplyPage() {
     const [review,   setReview]   = useState("");

@@ -4,7 +4,7 @@ import { getQRCode, getReviewStats, updateUserProfile } from "../api/client";
 import "../styles/Dashboard.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
-const LANGUAGES = ["English", "Hindi", "Hinglish", "Gujarati"];
+const LANGUAGES = ["English", "Hindi", "Hinglish"];
 const TONES     = ["Professional", "Friendly", "Enthusiastic"];
 
 export default function DashboardPage() {
