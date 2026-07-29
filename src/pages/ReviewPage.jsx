@@ -3,6 +3,24 @@ import { useParams } from "react-router-dom";
 import "../styles/ReviewPage.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const RETRY_DELAYS_MS = [1000, 2000, 3000];
+
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+async function fetchWithRetry(url, options = {}) {
+    let lastError;
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+        try {
+            return await fetch(url, options);
+        } catch (error) {
+            if (error.name === "AbortError") throw error;
+            lastError = error;
+            if (attempt === RETRY_DELAYS_MS.length) break;
+            await sleep(RETRY_DELAYS_MS[attempt]);
+        }
+    }
+    throw lastError;
+}
 
 export default function ReviewPage() {
     const { username } = useParams();
@@ -28,7 +46,7 @@ export default function ReviewPage() {
     const abortControllerRef = useRef(null);
 
     useEffect(() => {
-        fetch(`${API_URL}/r/${username}`)
+        fetchWithRetry(`${API_URL}/r/${username}`)
             .then(r => r.json())
             .then(data => {
                 if (data.detail) throw new Error(data.detail);
@@ -58,7 +76,7 @@ export default function ReviewPage() {
         setGoogleUrl("");
 
         try {
-            const res = await fetch(`${API_URL}/r/${username}/generate`, {
+            const res = await fetchWithRetry(`${API_URL}/r/${username}/generate`, {
                 method:  "POST",
                 headers: { "Content-Type": "application/json" },
                 body:    JSON.stringify({ rating: safeRating, experience: safeExperience.trim() || null }),
