@@ -39,7 +39,9 @@ export default function ReviewPage() {
     }, [username]);
 
     async function handleGenerate(nextRating = rating, nextExperience = experience) {
-        if (!nextRating) { setGenError("Please select a star rating."); return; }
+        const safeRating = Number.isFinite(Number(nextRating)) ? Number(nextRating) : rating;
+        const safeExperience = typeof nextExperience === "string" ? nextExperience : experience;
+        if (!safeRating) { setGenError("Please select a star rating."); return; }
 
         const requestId = generateRequestRef.current + 1;
         generateRequestRef.current = requestId;
@@ -59,7 +61,7 @@ export default function ReviewPage() {
             const res = await fetch(`${API_URL}/r/${username}/generate`, {
                 method:  "POST",
                 headers: { "Content-Type": "application/json" },
-                body:    JSON.stringify({ rating: nextRating, experience: nextExperience.trim() || null }),
+                body:    JSON.stringify({ rating: safeRating, experience: safeExperience.trim() || null }),
                 signal:  controller.signal,
             });
             const data = await res.json();
