@@ -211,7 +211,7 @@ export default function ReviewPage() {
                     {!reviews.length && (
                         <button
                             className="review-btn-generate"
-                            onClick={handleGenerate}
+                            onClick={() => handleGenerate()}
                             disabled={!rating || generating}
                         >
                             {generating
@@ -300,7 +300,7 @@ export default function ReviewPage() {
 
                                 <button
                                     className="review-btn-regenerate"
-                                    onClick={handleGenerate}
+                                    onClick={() => handleGenerate()}
                                     disabled={generating}
                                 >
                                     {generating ? <><span className="spinner" /> Regenerating…</> : "↺ Generate New Set"}
