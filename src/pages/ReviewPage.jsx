@@ -24,6 +24,8 @@ export default function ReviewPage() {
     const [textCopied, setTextCopied] = useState(false);
 
     const scrollRef = useRef(null);
+    const generateRequestRef = useRef(0);
+    const abortControllerRef = useRef(null);
 
     useEffect(() => {
         fetch(`${API_URL}/r/${username}`)
@@ -36,8 +38,14 @@ export default function ReviewPage() {
             .finally(() => setPageLoading(false));
     }, [username]);
 
-    async function handleGenerate() {
-        if (!rating) { setGenError("Please select a star rating."); return; }
+    async function handleGenerate(nextRating = rating, nextExperience = experience) {
+        if (!nextRating) { setGenError("Please select a star rating."); return; }
+
+        const requestId = generateRequestRef.current + 1;
+        generateRequestRef.current = requestId;
+        abortControllerRef.current?.abort();
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
 
         setGenerating(true);
         setGenError("");
@@ -51,19 +59,43 @@ export default function ReviewPage() {
             const res = await fetch(`${API_URL}/r/${username}/generate`, {
                 method:  "POST",
                 headers: { "Content-Type": "application/json" },
-                body:    JSON.stringify({ rating, experience: experience.trim() || null }),
+                body:    JSON.stringify({ rating: nextRating, experience: nextExperience.trim() || null }),
+                signal:  controller.signal,
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.detail || "Failed to generate reviews");
+            if (requestId !== generateRequestRef.current) return;
             setReviews(data.reviews);
             setGoogleUrl(data.google_review_url);
             // scroll to first card
             setTimeout(() => scrollToCard(0), 50);
         } catch (e) {
+            if (e.name === "AbortError") return;
             setGenError(e.message);
         } finally {
-            setGenerating(false);
+            if (requestId === generateRequestRef.current) {
+                setGenerating(false);
+            }
         }
+    }
+
+    function handleStarSelect(nextRating) {
+        setRating(nextRating);
+        handleGenerate(nextRating, experience);
+    }
+
+    function cancelGenerate() {
+        generateRequestRef.current += 1;
+        abortControllerRef.current?.abort();
+        setGenerating(false);
+    }
+
+    function handleExperienceChange(value) {
+        cancelGenerate();
+        setExperience(value);
+        setReviews([]);
+        setSelected(null);
+        setTextCopied(false);
     }
 
     function scrollToCard(idx) {
@@ -100,6 +132,7 @@ export default function ReviewPage() {
     }
 
     function resetInput() {
+        cancelGenerate();
         setRating(0);
         setExperience("");
         setReviews([]);
@@ -155,7 +188,7 @@ export default function ReviewPage() {
                             <button
                                 key={n}
                                 className={`review-star-btn${displayRating >= n ? (hovered ? " preview" : " active") : ""}`}
-                                onClick={() => { setRating(n); setReviews([]); setSelected(null); setTextCopied(false); }}
+                                onClick={() => handleStarSelect(n)}
                                 onMouseEnter={() => setHovered(n)}
                                 onMouseLeave={() => setHovered(0)}
                                 aria-label={`${n} star${n > 1 ? "s" : ""}`}
@@ -168,7 +201,7 @@ export default function ReviewPage() {
                         className="review-textarea"
                         placeholder="Describe your visit (optional) — the more you share, the more unique each review..."
                         value={experience}
-                        onChange={e => { setExperience(e.target.value); setReviews([]); setSelected(null); setTextCopied(false); }}
+                        onChange={e => handleExperienceChange(e.target.value)}
                         rows={3}
                     />
 
