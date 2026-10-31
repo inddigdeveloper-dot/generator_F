@@ -76,10 +76,13 @@ export default function EditBusinessPage() {
     // Auto-generate review link when place_id is typed manually
     const handlePlaceIdChange = e => {
         const pid = e.target.value.trim();
+        const isRawPlaceId = /^[A-Za-z0-9_-]{10,255}$/.test(pid);
         setForm(prev => ({
             ...prev,
             google_place_id: e.target.value,
-            review_link: pid ? `https://search.google.com/local/writereview?placeid=${pid}` : prev.review_link,
+            review_link: isRawPlaceId
+                ? `https://search.google.com/local/writereview?placeid=${pid}`
+                : prev.review_link,
         }));
         setSuccess("");
         setError("");
