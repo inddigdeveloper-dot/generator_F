@@ -7,6 +7,24 @@ const RETRY_DELAYS_MS = [1000, 2000, 3000];
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+function createRequestId() {
+    return globalThis.crypto?.randomUUID?.()
+        || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function getVisitorId() {
+    const storageKey = "review-generator-visitor-id";
+    try {
+        const existing = localStorage.getItem(storageKey);
+        if (existing) return existing;
+        const created = createRequestId();
+        localStorage.setItem(storageKey, created);
+        return created;
+    } catch {
+        return createRequestId();
+    }
+}
+
 async function fetchWithRetry(url, options = {}) {
     let lastError;
     for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
@@ -76,9 +94,14 @@ export default function ReviewPage() {
         setGoogleUrl("");
 
         try {
+            const requestIdHeader = createRequestId();
             const res = await fetchWithRetry(`${API_URL}/r/${username}/generate`, {
                 method:  "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Review-Visitor": getVisitorId(),
+                    "X-Review-Request-ID": requestIdHeader,
+                },
                 body:    JSON.stringify({ rating: safeRating, experience: safeExperience.trim() || null }),
                 signal:  controller.signal,
             });
