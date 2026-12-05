@@ -78,6 +78,10 @@ export default function ReviewPage() {
         const safeRating = Number.isFinite(Number(nextRating)) ? Number(nextRating) : rating;
         const safeExperience = typeof nextExperience === "string" ? nextExperience : experience;
         if (!safeRating) { setGenError("Please select a star rating."); return; }
+        if (safeExperience.trim().length < 10) {
+            setGenError("Please describe your own experience in a short sentence.");
+            return;
+        }
 
         const requestId = generateRequestRef.current + 1;
         generateRequestRef.current = requestId;
@@ -124,7 +128,9 @@ export default function ReviewPage() {
 
     function handleStarSelect(nextRating) {
         setRating(nextRating);
-        handleGenerate(nextRating, experience);
+        cancelGenerate();
+        setReviews([]);
+        if (experience.trim().length >= 10) handleGenerate(nextRating, experience);
     }
 
     function cancelGenerate() {
@@ -242,7 +248,8 @@ export default function ReviewPage() {
                     {/* Experience input */}
                     <textarea
                         className="review-textarea"
-                        placeholder="Describe your visit (optional) — the more you share, the more unique each review..."
+                        placeholder="What happened during your visit? Share your own experience."
+                        aria-label="Your experience"
                         value={experience}
                         onChange={e => handleExperienceChange(e.target.value)}
                         rows={3}
@@ -255,7 +262,7 @@ export default function ReviewPage() {
                         <button
                             className="review-btn-generate"
                             onClick={() => handleGenerate()}
-                            disabled={!rating || generating}
+                            disabled={!rating || experience.trim().length < 10 || generating}
                         >
                             {generating
                                 ? <><span className="spinner" /> Generating 5 reviews…</>
@@ -297,7 +304,7 @@ export default function ReviewPage() {
                                             </div>
                                             <p className="review-card-text">{text}</p>
                                             {selected !== idx && (
-                                                <span className="review-card-tap-hint">Tap to select</span>
+                                                <span className="review-card-tap-hint">This matches my experience</span>
                                             )}
                                         </div>
                                     </div>

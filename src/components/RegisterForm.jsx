@@ -8,6 +8,7 @@ export default function RegisterForm() {
         name: "", user_name: "", business_name: "",
         email: "", mobile_no: "", password: "",
         review_link: "", business_desc: "", seo_keyword: "",
+        location: "",
         google_place_id: "",
     });
     const [error, setError] = useState("");
@@ -106,6 +107,12 @@ export default function RegisterForm() {
                 <textarea className="form-textarea" name="business_desc"
                     placeholder="Briefly describe what your business does..."
                     value={formData.business_desc} onChange={handleChange} />
+            </div>
+
+            <div className="form-group">
+                <label className="form-label">Business Location</label>
+                <input className="form-input" name="location" placeholder="e.g. Ahmedabad"
+                    value={formData.location} onChange={handleChange} />
             </div>
 
             <div className="form-group">

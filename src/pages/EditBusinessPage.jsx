@@ -11,6 +11,7 @@ export default function EditBusinessPage() {
     const [form, setForm] = useState({
         business_name: user?.business_name || "",
         business_desc: user?.business_desc || "",
+        location: user?.location || "",
         mobile_no: user?.mobile_no || "",
         google_place_id: user?.google_place_id || "",
         review_link: user?.review_link || "",
@@ -57,6 +58,7 @@ export default function EditBusinessPage() {
             setForm(prev => ({
                 ...prev,
                 business_name: place.name || prev.business_name,
+                location: place.formatted_address || prev.location,
                 google_place_id: place.place_id,
                 review_link: `https://search.google.com/local/writereview?placeid=${place.place_id}`,
                 mobile_no: place.formatted_phone_number?.replace(/\s/g, "") || prev.mobile_no,
@@ -177,6 +179,19 @@ export default function EditBusinessPage() {
                                 rows={3}
                             />
                             <p className="eb-field-hint">The AI uses this to make reviews sound authentic and specific.</p>
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Business Location</label>
+                            <input
+                                type="text"
+                                name="location"
+                                className="form-input"
+                                placeholder="e.g. Ahmedabad"
+                                value={form.location}
+                                onChange={handleChange}
+                            />
+                            <p className="eb-field-hint">Included naturally in every generated review.</p>
                         </div>
 
                         <div className="form-group">
